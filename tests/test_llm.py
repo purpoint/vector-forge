@@ -45,3 +45,27 @@ def test_pipeline_query_end_to_end():
     ans = rag.query("How tall is the Eiffel Tower?")
     assert ans.context_used         
     assert ans.citations             
+
+def test_hosted_generator_uses_configured_or_available_model(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    client = Mock()
+    client.models.list.return_value.data = [SimpleNamespace(id="available")]
+    client.messages.create.return_value.content = [SimpleNamespace(type="text", text="Oxygen [1]")]
+    monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=lambda: client))
+    monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+
+    generator = build_llm("anthropic")
+    assert generator.generate("why?", _hits()).citations == [1]
+    generator.generate("why?", _hits())
+    client.models.list.assert_called_once_with(limit=1)
+    assert client.messages.create.call_args.kwargs["model"] == "available"
+
+    monkeypatch.setenv("ANTHROPIC_MODEL", "configured")
+    build_llm("anthropic").generate("why?", _hits())
+    assert client.messages.create.call_args.kwargs["model"] == "configured"
+    build_llm("anthropic", model="explicit").generate("why?", _hits())
+    assert client.messages.create.call_args.kwargs["model"] == "explicit"
+    assert client.models.list.call_count == 1

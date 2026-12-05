@@ -108,6 +108,8 @@ Results on the bundled 7-question set (run `python -m eval.harness` to reproduce
 
 Read this as: with only the single best chunk (`k=1`), retrieval finds the right document ~86% of the time; given the top 3, it finds it **100%** of the time. These run on the **offline lexical embedder** — a deliberately weak baseline. Swapping in a real embedding model and re-running this same harness shows the measured lift, rather than a guess.
 
+Hosted generation is optional. Install the optional `anthropic` package and set `ANTHROPIC_API_KEY` to enable it. Set `ANTHROPIC_MODEL` to pin a model. Otherwise the service selects the first model returned by the provider for that key on the first generation request.
+
 ## Scaling path
 
 The in-memory store does exact brute-force search — exact and fast for tens of thousands of chunks. When the corpus outgrows memory, the `VectorStore` interface lets a `PgVectorStore` (Postgres + pgvector, HNSW index) drop in with no change to the pipeline. The stub documents the exact schema and query.
