@@ -1,12 +1,21 @@
 {
+  "versions": {
+    "numpy": "2.5.0",
+    "hnswlib": "0.8.0",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.27.1",
+    "torch": "2.15.0"
+  },
   "dataset": "BEIR SciFact",
   "split": "dev",
   "queries": 50,
   "documents": 5183,
-  "model": "LocalSemanticEmbedder:sentence-transformers/all-MiniLM-L6-v2:384",
+  "model": "LocalSemanticEmbedder:sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:384",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "reranker_revision": null,
   "dataset_sha256": "5ed8f4518c5c63e8da8188372cb5610d783b69ee773549ee03fe97fef23be43f",
   "python": "3.14.0",
-  "elapsed_seconds": 40.68542799993884,
+  "elapsed_seconds": 39.1837879170198,
   "parameters": {
     "m": 16,
     "ef_construction": 200,
@@ -12059,14 +12068,5 @@
       "mrr": 0,
       "ndcg": 0.0
     }
-  ],
-  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
-  "reranker_revision": null,
-  "versions": {
-    "numpy": "2.5.0",
-    "hnswlib": "0.8.0",
-    "sentence-transformers": "6.3.0",
-    "transformers": "5.27.1",
-    "torch": "2.15.0"
-  }
+  ]
 }

@@ -1,12 +1,18 @@
 {
+  "versions": {
+    "numpy": "2.5.0",
+    "hnswlib": "0.8.0"
+  },
   "dataset": "BEIR SciFact",
   "split": "dev",
   "queries": 50,
   "documents": 5183,
   "model": "HashEmbedder:md5-whitespace-v1:256",
+  "model_revision": null,
+  "reranker_revision": null,
   "dataset_sha256": "5ed8f4518c5c63e8da8188372cb5610d783b69ee773549ee03fe97fef23be43f",
   "python": "3.14.0",
-  "elapsed_seconds": 2.703307916992344,
+  "elapsed_seconds": 2.3990463329246268,
   "parameters": {
     "m": 16,
     "ef_construction": 200,
@@ -12059,9 +12065,5 @@
       "mrr": 0,
       "ndcg": 0.0
     }
-  ],
-  "versions": {
-    "numpy": "2.5.0",
-    "hnswlib": "0.8.0"
-  }
+  ]
 }

@@ -18,7 +18,7 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pytest -q
-uvicorn vectorforge.api:app --reload
+uvicorn vectorforge.api:app --reload --no-access-log
 ```
 
 Open <http://localhost:8000>. Create a collection, ingest passages, and compare retrieval methods. Reusing a document ID atomically replaces its chunks. Each browser receives an opaque HttpOnly session cookie; keep it to recover access after restarting the server. A lost cookie cannot be recovered through the demo. SQLite lives in `.vf_index/collections.sqlite3`; set `VECTORFORGE_DATA` to a persistent directory.
@@ -32,12 +32,12 @@ pip install '.[semantic]'
 # Explicit, one-time public model downloads; no paid inference API:
 python -c 'from vectorforge.embeddings import LocalSemanticEmbedder; LocalSemanticEmbedder(local_files_only=False)'
 python -c 'from sentence_transformers import CrossEncoder; from vectorforge.retrieval import RERANK_REVISION; CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2", revision=RERANK_REVISION, device="cpu")'
-VECTORFORGE_EMBEDDER=local VECTORFORGE_RERANK=1 uvicorn vectorforge.api:app
+VECTORFORGE_EMBEDDER=local VECTORFORGE_RERANK=1 uvicorn vectorforge.api:app --no-access-log
 ```
 
-The default model is `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions, CPU). Model revisions are pinned in code. Ordinary startup requires cached files and never downloads models. Hashing is deterministic lexical overlap with MD5 buckets (256 dimensions), not semantic understanding. Optional Voyage embeddings remain available with `pip install '.[voyage]'`, `VECTORFORGE_EMBEDDER=voyage` and an explicitly exported `VOYAGE_API_KEY`; that mode can incur provider charges. Merely having a key or `.env` file no longer activates hosted inference. No hosted inference was used to produce these reports.
+The default model is `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions, CPU). Model revisions are pinned in code. Ordinary startup requires cached files and never downloads models. Hashing is deterministic lexical overlap with MD5 buckets (256 dimensions), not semantic understanding. Optional Voyage embeddings remain available with `pip install '.[voyage]'`, `VECTORFORGE_EMBEDDER=voyage` and an explicitly exported `VOYAGE_API_KEY`; that mode can incur provider charges. Merely having a key or `.env` file no longer activates hosted inference. Ingestion checks ownership and available capacity before inference; BM25-only and empty-index searches do not call an embedding provider. Provider failures return a sanitized 503 response. No hosted inference was used to produce these reports.
 
-The optional `RAGPipeline` and `llm.py` APIs remain available for existing integrations, including explicitly constructed hosted answer generators. The web interface focuses on retrieval. Legacy `/ingest`, `/query`, `/health` and `/` routes remain; `/query` returns extractive passages and citations. Legacy routes use each visitor's `default` collection instead of a globally shared index. This privacy change requires clients to retain cookies between requests.
+The optional `RAGPipeline` and `llm.py` APIs remain available for existing integrations, including explicitly constructed hosted answer generators. The web interface focuses on retrieval. Legacy `/ingest`, `/query`, `/health` and `/` routes remain; `/query` returns extractive passages and citations. The legacy `/query` also accepts `k: null` and uses the default K=4. Legacy routes use each visitor's `default` collection instead of a globally shared index. This privacy change requires clients to retain cookies between requests.
 
 ## Architecture
 
@@ -60,14 +60,14 @@ flowchart LR
 - **HNSW:** integrates the C++ `hnswlib` library; the graph algorithm is not implemented from scratch. Construction exposes M and efConstruction; search exposes efSearch. Seed=42 and one insertion/search thread make experiments repeatable. Export/import validates a SHA-256 manifest, dimensions and ordered record IDs before loading native binary data. Load trusted local artifacts only. Standalone graphs need their external records; SQLite remains the authoritative document/vector store.
 - **BM25:** hand-written Okapi BM25 with Unicode `\w+` tokens and case folding, no stemming or stop-word removal; k1=1.2, b=.75. Scores are unbounded and cannot be compared directly with cosine.
 - **Hybrid:** hand-written reciprocal rank fusion, `sum(1 / (60 + rank))`, fusing the first 100 exact and BM25 candidates. Optional reranking scores the first 30 fused candidates with `cross-encoder/ms-marco-MiniLM-L-6-v2`. Cross-encoder scores are ranking scores, not calibrated probabilities.
-- **Persistence:** SQLite transactions make document replacement/deletion atomic. Model identity, dimension, construction configuration, vectors and custom metadata survive restarts. Incompatible embedding spaces fail closed; use the original provider or create a new collection and reingest. HNSW/BM25 caches rebuild lazily after revision changes; `/rebuild` eagerly rebuilds them. Corrupt SQLite data is not silently replaced. Restore a known-good database backup if authoritative data is damaged. The original standalone `vectors.npy` + `records.jsonl` exports are readable; new exact exports use a single atomic `.npz` archive with pickle disabled.
-- **Concurrency:** reentrant locks serialize reads and mutations and protect hnswlib's mutable ef setting. SQLite WAL/transactions protect durable updates; retrieval snapshots are revision checked. A single API worker is recommended for the small deployment. This chooses predictable consistency over parallel query throughput.
+- **Persistence:** SQLite transactions make document replacement/deletion atomic. Model identity, dimension, construction configuration, vectors and custom metadata survive restarts. Incompatible embedding spaces fail closed for search/ingestion; owned documents and collections can still be listed or deleted after a provider change. Use the original provider or create a new collection and reingest. HNSW/BM25 caches rebuild lazily after revision changes; `/rebuild` eagerly rebuilds them. Corrupt SQLite data is not silently replaced. Restore a known-good database backup if authoritative data is damaged. The original standalone `vectors.npy` + `records.jsonl` exports are readable; new exact exports use a single atomic `.npz` archive with pickle disabled.
+- **Concurrency:** reentrant locks serialize reads and mutations and protect hnswlib's mutable ef setting. SQLite write transactions acquire the database lock before quota reads; replacements exclude their prior chunks from global limits. Retrieval snapshots read metadata and rows consistently and check both generation and revision, so deletion/recreation cannot reuse stale caches. A single API worker is recommended for the small deployment. This chooses predictable consistency over parallel query throughput.
 
 `PgVectorStore` remains an explicitly **unsupported stub** raising `NotImplementedError`. No Postgres backend is claimed or tested.
 
 ## API
 
-Interactive typed schemas are at `/docs`. Collection names are limited to letters, digits, `_` and `-` (64 characters). Document IDs use the same characters (128 characters).
+Interactive typed schemas are at `/docs`. Collection names are limited to letters, digits, `_` and `-` (64 characters). Document IDs accept printable source identifiers, including URLs and filenames (128 characters). Use the query-based deletion route for arbitrary IDs, including `.` and `..`, which browsers normalize in URL paths.
 
 | Route | Behavior |
 |---|---|
@@ -75,7 +75,7 @@ Interactive typed schemas are at `/docs`. Collection names are limited to letter
 | `GET/POST /collections` | Paginated session-owned collection listing; create with `name`, `m`, `ef_construction` |
 | `DELETE /collections/{name}` | Delete an owned collection and all its chunks |
 | `GET/POST /collections/{name}/documents` | Paginated document listing; ingest or replace `text`, optional `doc_id` and `metadata` |
-| `DELETE /collections/{name}/documents/{doc}` | Remove a document and invalidate retrieval caches |
+| `DELETE /collections/{name}/documents?doc_id={id}` (or the existing path route for ordinary IDs) | Remove a document and invalidate retrieval caches |
 | `POST /collections/{name}/search` | `question`, `k`, `methods`, `ef`; return ranked passages, scores and method latency |
 | `POST /collections/{name}/rebuild` | Rebuild retrieval indexes from authoritative vectors |
 | `GET /artifacts` | Public committed benchmark reports only |
@@ -89,7 +89,7 @@ curl -c /tmp/vf-cookie -b /tmp/vf-cookie localhost:8000/collections/notes/search
   -H 'Content-Type: application/json' -d '{"question":"When is the Harbor workshop?","methods":["exact","hnsw","bm25","hybrid"],"k":3,"ef":64}'
 ```
 
-Listings support `offset` and `limit` (default 50, max 100). Validation returns 422, missing/unowned collections 404, incompatible state/capacity failures 409, unavailable optional backends 503, oversized bodies 413 and request throttling 429. Method latency excludes embedding, snapshot loading and HTTP overhead; the first HNSW search includes graph construction. Recorded synthetic latencies exclude these costs too, and are explicitly separate from live measurements.
+Listings support `offset` and `limit` (default 50, max 100). Validation returns 422, missing/unowned collections 404, incompatible state/capacity failures 409, unavailable optional backends or failed embedding/reranking providers 503, oversized bodies 413 and request throttling 429. Method latency excludes embedding, snapshot loading and HTTP overhead; the first HNSW search includes graph construction. Recorded synthetic latencies exclude these costs too, and are explicitly separate from live measurements.
 
 ## Reproduce the evaluation
 
@@ -130,10 +130,10 @@ Mac16,12, 16 GiB RAM, 10 logical CPUs; macOS arm64, Python 3.14.0, NumPy 2.5.0, 
 
 | Vectors | Original cosine p50 ms | Cached exact p50 ms | Exact batch QPS | HNSW ef=200 p50 ms | ANN Recall@10 |
 |---:|---:|---:|---:|---:|---:|
-| 1,000 | 0.074 | 0.025 | 74430 | 0.085 | 1.000 |
-| 10,000 | 0.524 | 0.102 | 14526 | 0.203 | 0.926 |
-| 50,000 | 3.117 | 0.719 | 2990 | 0.383 | 0.643 |
-| 100,000 | 6.294 | 1.329 | 1563 | 0.486 | 0.447 |
+| 1,000 | 0.073 | 0.029 | 74322 | 0.088 | 1.000 |
+| 10,000 | 0.522 | 0.107 | 13772 | 0.195 | 0.926 |
+| 50,000 | 3.085 | 0.729 | 2984 | 0.355 | 0.643 |
+| 100,000 | 6.261 | 1.368 | 1525 | 0.471 | 0.447 |
 
 At 1K and 10K vectors, exact search is faster than HNSW at ef=200. At 100K, HNSW is faster but only recovers 44.7% of exact neighbors on these unstructured random vectors. This poor-recall configuration is reported, not hidden. High graph search speed alone does not establish a useful retrieval system.
 
@@ -141,7 +141,7 @@ At 1K and 10K vectors, exact search is faster than HNSW at ef=200. At 100K, HNSW
 
 ## Tests and deployment
 
-The complete suite passes **65 tests**, including original regressions, exact/batch parity, numerical edge cases, ANN recall and checked restoration, BM25/RRF, SQLite transactions and corruption, concurrent mutations/reads, session isolation, rate limiting, restart persistence and legacy index imports. The original seven-query results remain Hit@1=0.857 and Hit@3=1.000. CI runs Python 3.10/3.12 tests, the original harness, deterministic artifact checks and a vulnerability audit of each interpreter’s resolved project dependency graph. Build/audit tooling and unrelated runner packages are excluded from that graph. Optional semantic evaluation is a separate explicit run; CI does not download models.
+The complete suite passes **91 Python tests and 5 dashboard script tests**, including original regressions, exact/batch parity, numerical edge cases, ANN recall and checked restoration, BM25/RRF, SQLite transactions and corruption, concurrent mutations/reads, session isolation, rate limiting, restart persistence and legacy index imports. API tests use isolated temporary databases and offline providers even when operator environment settings select a different data directory or model. The original seven-query results remain Hit@1=0.857 and Hit@3=1.000. Run `node --test tests/dashboard.test.cjs` with Node 18+ for the dashboard script regressions (no npm dependencies). CI runs Python 3.10/3.12 tests, the dashboard checks, the original harness, deterministic artifact checks and a vulnerability audit of each interpreter’s resolved project dependency graph. Build/audit tooling and unrelated runner packages are excluded from that graph. Optional semantic evaluation is a separate explicit run; CI does not download models.
 
 Local checks also verified independent process restarts, browser ingestion/search/restart workflows, a narrow responsive layout, absence of browser console errors, Docker build and a disposable container persistence/backend smoke test. Both pinned project dependency sets returned zero known vulnerabilities in pip-audit at verification time. The pre-existing environment still contains four unfixed orjson findings through unrelated langsmith; orjson is absent from both project locks. Audit results are point-in-time, not a guarantee against future advisories.
 
@@ -152,7 +152,7 @@ docker run --rm -p 8000:8000 -v vectorforge-data:/data vectorforge
 
 Use one worker and a mounted writable volume. The lightweight Docker image excludes PyTorch/models; enable semantic extras only on hardware with sufficient memory. Set `VECTORFORGE_SECURE_COOKIE=1` behind HTTPS. A trusted reverse proxy must configure client-IP forwarding correctly; the application does not trust arbitrary forwarded headers. Use Uvicorn proxy settings only for known proxy addresses.
 
-Resource limits: 300KB HTTP body, 200,000 characters/document, 256 chunks/document, 16KB custom metadata, 5,000 chunks/collection, 20,000 chunks/server, 200 collections/server, K≤100, efSearch≤1000, eight cached collection snapshots and 120 requests/minute/peer. Caps apply server-wide and persist as stored data; there is no automatic collection expiry or browser-session recovery. SQLite deletion can leave free pages/WAL disk space until maintenance; operators must budget storage and back up data. Long-running index builds serialize API work. These controls bound a small demo, not a production multi-tenant service.
+Resource limits: 300KB HTTP body, 200,000 characters/document, 256 chunks/document, 16KB custom metadata, 5,000 chunks/collection, 20,000 chunks/server, 200 collections/server, K≤100, efSearch≤1000, eight cached collection snapshots and 120 requests/minute/peer. Caps apply server-wide and persist as stored data; there is no automatic collection expiry or browser-session recovery. SQLite deletion can leave free pages/WAL disk space until maintenance; operators must budget storage and back up data. Long-running index builds serialize API work. State-changing requests reject mismatched Origin headers and cross-site Fetch Metadata; non-browser clients without those headers remain supported. Private responses disable caching and framing. `VECTORFORGE_ALLOWED_ORIGINS` can explicitly list a trusted public origin if proxy URL reconstruction differs. Use `--no-access-log` as in the examples and Docker image: standard access logs can contain private source IDs, while the enabled application JSON logger records only method, status and duration. These controls bound a small demo, not a production multi-tenant service.
 
 A session cookie is a bearer capability, not an account system. It prevents other visitors from listing or mutating your collections; anyone holding the cookie has access. There is no cloud synchronization, SSO, cross-device recovery, encryption at rest, distributed index or production-grade abuse defense. Browser cookies expire after seven days while collections remain stored. Free-tier ephemeral filesystems lose data on redeploy/replacement unless persistent storage is available. Existing old shared collections are not imported into visitor-private collections automatically.
 

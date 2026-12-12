@@ -1,6 +1,6 @@
 # SciFact retrieval evaluation
 
-50 dev queries; 5183 abstracts; LocalSemanticEmbedder:sentence-transformers/all-MiniLM-L6-v2:384.
+50 dev queries; 5183 abstracts; LocalSemanticEmbedder:sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:384.
 
 | Method | K | Hit | Recall | Precision | MRR | nDCG |
 |---|---:|---:|---:|---:|---:|---:|
