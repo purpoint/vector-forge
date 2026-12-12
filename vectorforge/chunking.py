@@ -21,6 +21,7 @@ _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 @dataclass
 class Chunk:
     """One piece of a document, plus where it came from."""
+
     text: str
     doc_id: str
     chunk_index: int
@@ -46,11 +47,22 @@ def chunk_text(
     back the trailing sentences worth ~overlap characters, so context flows
     across the seam.
     """
-    if overlap >= chunk_size:
+    if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
         raise ValueError("overlap must be smaller than chunk_size")
 
     metadata = metadata or {}
-    sentences = _split_sentences(text)
+    sentences = []
+    for sentence in _split_sentences(text):
+        if len(sentence) <= chunk_size:
+            sentences.append(sentence)
+        else:
+            # Long unpunctuated input must still obey the character budget.
+            start = 0
+            while start < len(sentence):
+                sentences.append(sentence[start : start + chunk_size])
+                if start + chunk_size >= len(sentence):
+                    break
+                start += chunk_size - overlap
     if not sentences:
         return []
 

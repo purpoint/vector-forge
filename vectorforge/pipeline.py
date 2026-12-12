@@ -35,7 +35,7 @@ class RAGPipeline:
     ):
         # Defaults keep it runnable with zero setup; pass your own to swap parts.
         self.embedder = embedder or HashEmbedder()
-        self.store = store or InMemoryVectorStore()
+        self.store = store if store is not None else InMemoryVectorStore()
         self.llm = llm or build_llm("echo")
         self.chunk_size = chunk_size
         self.overlap = overlap
@@ -46,8 +46,9 @@ class RAGPipeline:
         doc_id = doc_id or f"doc-{uuid.uuid4().hex[:8]}"
 
         # 1. chunk
-        chunks = chunk_text(text, doc_id=doc_id,
-                            chunk_size=self.chunk_size, overlap=self.overlap)
+        chunks = chunk_text(
+            text, doc_id=doc_id, chunk_size=self.chunk_size, overlap=self.overlap
+        )
         if not chunks:
             return 0
 
@@ -72,10 +73,10 @@ class RAGPipeline:
 
     def retrieve(self, question: str, k: int | None = None) -> list[SearchHit]:
         """Find the most relevant chunks for a question."""
-        k = k or self.top_k
+        k = self.top_k if k is None else k
         query_vector = self.embedder.embed([question])[0]
         return self.store.search(query_vector, k)
-    
+
     def query(self, question: str, k: int | None = None) -> Answer:
         """Retrieve relevant chunks, then generate a grounded answer."""
         hits = self.retrieve(question, k)

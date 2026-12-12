@@ -27,8 +27,7 @@ class Embedder(Protocol):
 
     dim: int
 
-    def embed(self, texts: list[str]) -> np.ndarray:
-        ...
+    def embed(self, texts: list[str]) -> np.ndarray: ...
 
 
 class HashEmbedder:
@@ -40,6 +39,8 @@ class HashEmbedder:
     """
 
     def __init__(self, dim: int = 256):
+        if dim < 1:
+            raise ValueError("embedding dimension must be positive")
         self.dim = dim
 
     def _embed_one(self, text: str) -> np.ndarray:
@@ -65,6 +66,7 @@ class VoyageEmbedder:
 
     def __init__(self, model: str = "voyage-4-lite", dim: int = 1024):
         import voyageai  # lazy import so the package runs without it
+
         self._client = voyageai.Client()  # reads VOYAGE_API_KEY from the environment
         self.model = model
         self.dim = dim
@@ -74,3 +76,42 @@ class VoyageEmbedder:
             return np.zeros((0, self.dim), dtype=np.float32)
         result = self._client.embed(texts, model=self.model)
         return np.asarray(result.embeddings, dtype=np.float32)
+
+
+MINILM_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+
+
+class LocalSemanticEmbedder:
+    """Optional CPU sentence-transformers provider; model downloads are explicit."""
+
+    def __init__(
+        self, model="sentence-transformers/all-MiniLM-L6-v2", local_files_only=True
+    ):
+        from sentence_transformers import SentenceTransformer
+
+        self.model = model
+        self.revision = (
+            MINILM_REVISION
+            if model == "sentence-transformers/all-MiniLM-L6-v2"
+            else None
+        )
+        self._encoder = SentenceTransformer(
+            model,
+            device="cpu",
+            local_files_only=local_files_only,
+            revision=self.revision,
+        )
+        self.dim = self._encoder.get_sentence_embedding_dimension()
+
+    def embed(self, texts):
+        if not texts:
+            return np.empty((0, self.dim), dtype=np.float32)
+        return self._encoder.encode(
+            texts, normalize_embeddings=True, convert_to_numpy=True
+        )
+
+
+def embedding_identity(embedder):
+    model = getattr(embedder, "model", "md5-whitespace-v1")
+    revision = getattr(embedder, "revision", None)
+    return f"{type(embedder).__name__}:{model}{'@' + revision if revision else ''}:{embedder.dim}"
