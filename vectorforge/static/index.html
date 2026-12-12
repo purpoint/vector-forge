@@ -239,6 +239,13 @@
           flex-wrap: wrap;
         }
       }
+      .document span {
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .document button {
+        flex-shrink: 0;
+      }
     </style>
   </head>
   <body>
@@ -304,6 +311,9 @@ The Harbor workshop begins at 14:20 in the Maple Room. Registration closes on Fr
               Reusing an ID replaces all its chunks atomically.
             </p>
             <div id="documents"></div>
+            <button id="moreDocuments" class="secondary" disabled>
+              Load more documents
+            </button>
           </section>
         </aside>
         <article>
@@ -442,13 +452,24 @@ The Harbor workshop begins at 14:20 in the Maple Room. Registration closes on Fr
           );
         return d;
       }
+      let busy = false,
+        documentOffset = 0,
+        documentRequest = 0;
+      async function listAll(path) {
+        const rows = [];
+        for (let offset = 0; ; offset += 100) {
+          const page = await api(path + `?offset=${offset}&limit=100`);
+          rows.push(...page);
+          if (page.length < 100) return rows;
+        }
+      }
       function active() {
         if (!$("collection").value) throw Error("Create a collection first");
         return "/collections/" + encodeURIComponent($("collection").value);
       }
       async function refresh() {
         const old = $("collection").value;
-        const collections = await api("/collections");
+        const collections = await listAll("/collections");
         $("collection").replaceChildren(
           ...collections.map((c) => {
             const o = node("option", c.name);
@@ -460,39 +481,73 @@ The Harbor workshop begins at 14:20 in the Maple Room. Registration closes on Fr
           $("collection").value = old;
         await docs();
       }
-      async function docs() {
+      async function docs(append = false) {
+        const request = ++documentRequest;
         if (!$("collection").value) {
           $("documents").replaceChildren();
+          $("moreDocuments").disabled = true;
           return;
         }
-        const d = await api(active() + "/documents");
-        $("documents").replaceChildren(
-          ...d.map((r) => {
-            const e = node("div", undefined, "document");
-            e.append(node("span", r.doc_id + " · " + r.chunks + " chunks"));
-            const b = node("button", "Delete");
-            b.className = "secondary";
-            b.onclick = () =>
-              run(async () => {
-                await api(
-                  active() + "/documents/" + encodeURIComponent(r.doc_id),
-                  "DELETE",
-                );
-                await docs();
-                $("results").replaceChildren();
-              });
-            e.append(b);
-            return e;
-          }),
+        const base = active();
+        if (!append) documentOffset = 0;
+        const d = await api(
+          base + `/documents?offset=${documentOffset}&limit=50`,
         );
+        if (request !== documentRequest || active() !== base) return;
+        documentOffset += d.length;
+        $("moreDocuments").disabled = d.length < 50;
+        const rows = d.map((r) => {
+          const e = node("div", undefined, "document");
+          e.append(node("span", r.doc_id + " · " + r.chunks + " chunks"));
+          const b = node("button", "Delete");
+          b.className = "secondary";
+          b.onclick = () =>
+            run(async () => {
+              if (active() !== base) return;
+              await api(
+                base + "/documents?doc_id=" + encodeURIComponent(r.doc_id),
+                "DELETE",
+              );
+              await docs();
+              $("results").replaceChildren();
+            });
+          e.append(b);
+          return e;
+        });
+        if (append) $("documents").append(...rows);
+        else $("documents").replaceChildren(...rows);
       }
+      $("moreDocuments").onclick = () => run(() => docs(true));
       async function run(fn) {
+        if (busy) return;
+        busy = true;
+        const controls = [
+          "create",
+          "deleteCollection",
+          "ingest",
+          "rebuild",
+          "search",
+          "collection",
+          "question",
+          "k",
+          "ef",
+          "newName",
+          "m",
+          "efConstruction",
+          "doc",
+          "text",
+        ].map($);
+        const disabled = controls.map((control) => control.disabled);
+        controls.forEach((control) => (control.disabled = true));
         try {
           $("status").textContent = "Working…";
           await fn();
           $("status").textContent = "Ready.";
         } catch (e) {
           $("status").textContent = e.message;
+        } finally {
+          controls.forEach((control, i) => (control.disabled = disabled[i]));
+          busy = false;
         }
       }
       $("create").onclick = () =>
@@ -506,7 +561,11 @@ The Harbor workshop begins at 14:20 in the Maple Room. Registration closes on Fr
           $("collection").value = $("newName").value;
           await docs();
         });
-      $("collection").onchange = () => run(docs);
+      $("collection").onchange = () => {
+        $("results").replaceChildren();
+        $("documents").replaceChildren();
+        run(() => docs());
+      };
       $("deleteCollection").onclick = () =>
         run(async () => {
           if (!confirm("Delete this collection and all its documents?")) return;
@@ -529,12 +588,15 @@ The Harbor workshop begins at 14:20 in the Maple Room. Registration closes on Fr
           const methods = [
             ...document.querySelectorAll("[name=method]:checked"),
           ].map((e) => e.value);
-          const r = await api(active() + "/search", "POST", {
+          const base = active();
+          $("results").replaceChildren();
+          const r = await api(base + "/search", "POST", {
             question: $("question").value,
             k: +$("k").value,
             ef: +$("ef").value,
             methods,
           });
+          if (active() !== base) return;
           $("results").replaceChildren(
             ...Object.entries(r).map(([method, result]) => {
               const card = node("section", undefined, "panel");

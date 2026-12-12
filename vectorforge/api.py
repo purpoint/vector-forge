@@ -14,8 +14,8 @@ from typing import Literal
 import uuid
 from fastapi import FastAPI, Request, Query
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
-from .collections import CollectionManager
+from pydantic import BaseModel, Field, field_validator
+from .collections import CollectionManager, CollectionError, BackendUnavailable
 from .retrieval import CrossEncoderReranker
 from .embeddings import HashEmbedder, LocalSemanticEmbedder, VoyageEmbedder
 
@@ -39,12 +39,32 @@ manager = CollectionManager(
     CrossEncoderReranker() if os.getenv("VECTORFORGE_RERANK") == "1" else None,
 )
 logger = logging.getLogger("vectorforge")
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
 rate_lock = Lock()
 rate_windows = {}
 
 
 @app.middleware("http")
 async def session(request: Request, call_next):
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        origin = request.headers.get("origin")
+        allowed = {str(request.base_url).rstrip("/")}
+        allowed.update(
+            o.strip().rstrip("/")
+            for o in os.getenv("VECTORFORGE_ALLOWED_ORIGINS", "").split(",")
+            if o.strip()
+        )
+        if request.headers.get("sec-fetch-site") == "cross-site" or (
+            origin is not None and origin not in allowed
+        ):
+            return JSONResponse(
+                {"detail": "cross-origin requests are not allowed"}, status_code=403
+            )
     peer = request.client.host if request.client else "unknown"
     now = time.monotonic()
     with rate_lock:
@@ -80,7 +100,6 @@ async def session(request: Request, call_next):
             return JSONResponse({"detail": "request exceeds 300KB"}, status_code=413)
         body.append(part)
     request._body = b"".join(body)
-    start = time.perf_counter()
     response = await call_next(request)
     if fresh:
         response.set_cookie(
@@ -91,6 +110,21 @@ async def session(request: Request, call_next):
             secure=os.getenv("VECTORFORGE_SECURE_COOKIE") == "1",
             max_age=604800,
         )
+    return response
+
+
+@app.middleware("http")
+async def private_responses_and_logging(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    # Include early rejections as well as successful/private responses.
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Vary"] = ", ".join(
+        filter(None, [response.headers.get("Vary"), "Cookie"])
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
     logger.info(
         json.dumps(
             dict(
@@ -106,7 +140,17 @@ async def session(request: Request, call_next):
 
 @app.exception_handler(ValueError)
 async def invalid(request, exc):
-    return JSONResponse({"detail": str(exc)}, status_code=409)
+    detail = (
+        str(exc)
+        if isinstance(exc, CollectionError)
+        else "invalid or incompatible collection data"
+    )
+    return JSONResponse({"detail": detail}, status_code=409)
+
+
+@app.exception_handler(BackendUnavailable)
+async def backend_unavailable(request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=503)
 
 
 @app.exception_handler(KeyError)
@@ -131,7 +175,22 @@ class CollectionRequest(BaseModel):
 class IngestRequest(BaseModel):
     text: str = Field(min_length=1, max_length=200_000)
     metadata: dict = Field(default_factory=dict)
-    doc_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{1,128}$")
+    doc_id: str | None = Field(default=None, min_length=1, max_length=128)
+
+    @field_validator("text")
+    @classmethod
+    def nonblank_text(cls, value):
+        if not value.strip():
+            raise ValueError("text must contain non-whitespace characters")
+        return value
+
+    @field_validator("doc_id")
+    @classmethod
+    def printable_id(cls, value):
+        # IDs are SQL parameters, never filesystem paths; preserve legacy source IDs.
+        if value is not None and (not value.strip() or not value.isprintable()):
+            raise ValueError("document ID must contain printable characters")
+        return value
 
 
 class IngestResponse(BaseModel):
@@ -142,10 +201,18 @@ class IngestResponse(BaseModel):
 
 class QueryRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
-    k: int = Field(default=4, ge=1, le=100)
+    k: int | None = Field(default=None, ge=1, le=100)
+
+    @field_validator("question")
+    @classmethod
+    def nonblank_question(cls, value):
+        if not value.strip():
+            raise ValueError("question must contain non-whitespace characters")
+        return value
 
 
 class SearchRequest(QueryRequest):
+    k: int = Field(default=4, ge=1, le=100)
     methods: list[Literal["exact", "bm25", "hybrid", "hnsw", "rerank"]] = Field(
         default=["exact", "bm25", "hybrid"], min_length=1, max_length=5
     )
@@ -244,7 +311,15 @@ def ingest_document(name: str, req: IngestRequest, request: Request):
     return IngestResponse(doc_id=doc, chunks_added=added, total_chunks=count)
 
 
-@app.delete("/collections/{name}/documents/{doc}")
+@app.delete("/collections/{name}/documents")
+def delete_document_by_id(
+    name: str, request: Request, doc_id: str = Query(min_length=1, max_length=128)
+):
+    # Query parameters preserve IDs such as '..' that browsers normalize in paths.
+    return delete_document(name, doc_id, request)
+
+
+@app.delete("/collections/{name}/documents/{doc:path}")
 def delete_document(name: str, doc: str, request: Request):
     manager.delete(request.state.owner, name, doc)
     return {"deleted": True}
@@ -278,10 +353,17 @@ def ingest(req: IngestRequest, request: Request):
 
 @app.post("/query", response_model=QueryResponse)
 def query(req: QueryRequest, request: Request):
-    ensure_default(request.state.owner)
-    hits = manager.search(
-        request.state.owner, "default", req.question, ["exact"], req.k
-    )["exact"]["hits"]
+    try:
+        hits = manager.search(
+            request.state.owner,
+            "default",
+            req.question,
+            ["exact"],
+            4 if req.k is None else req.k,
+        )["exact"]["hits"]
+    except KeyError:
+        # Searching an empty session must not allocate a durable collection slot.
+        hits = []
     return QueryResponse(
         answer="\n".join(f"[{i}] {h['text']}" for i, h in enumerate(hits, 1)),
         citations=list(range(1, len(hits) + 1)),

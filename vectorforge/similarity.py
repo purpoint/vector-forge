@@ -34,15 +34,25 @@ def l2_normalize(matrix: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     return (matrix / np.where(norms > 0, norms, 1.0)).astype(np.float32)
 
 
+def single_query(query: np.ndarray) -> np.ndarray:
+    """Validate a single vector without flattening accidental batches/matrices."""
+    query = np.asarray(query, dtype=np.float32)
+    if query.ndim == 1:
+        return query[np.newaxis, :]
+    if query.ndim == 2 and query.shape[0] == 1:
+        return query
+    raise ValueError("expected one query vector; use search_batch for batches")
+
+
 def cosine_similarity(query: np.ndarray, corpus: np.ndarray) -> np.ndarray:
     """Cosine similarity between one query vector and every corpus row.
 
     Returns a 1-D array of scores in [-1, 1], one per corpus row.
     """
-    query = l2_normalize(query)  # shape (1, d)
+    query = l2_normalize(single_query(query))  # shape (1, d)
     corpus = l2_normalize(corpus)  # shape (n, d)
     # (1, d) . (d, n) -> (1, n) -> (n,)
-    return (query @ corpus.T).ravel()
+    return np.clip((query @ corpus.T).ravel(), -1.0, 1.0)
 
 
 def top_k(scores: np.ndarray, k: int) -> list[tuple[int, float]]:

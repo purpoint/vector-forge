@@ -7,7 +7,7 @@ name = "vectorforge"
 version = "0.2.0"
 description = "Exact, approximate, lexical and hybrid retrieval with reproducible evaluation"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26,<3", "fastapi>=0.110,<1", "uvicorn>=0.29,<1", "python-dotenv>=1,<2"]
+dependencies = ["numpy>=1.26,<3", "fastapi>=0.110,<1", "pydantic>=2,<3", "uvicorn>=0.29,<1", "python-dotenv>=1,<2"]
 
 [project.optional-dependencies]
 ann = ["hnswlib==0.8.0"]

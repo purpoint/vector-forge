@@ -10,13 +10,14 @@ Postgres + pgvector — and the rest of the engine would never notice the swap.
 from __future__ import annotations
 
 import json
+from zipfile import BadZipFile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
 import numpy as np
 
-from .similarity import l2_normalize, top_k
+from .similarity import l2_normalize, top_k, single_query
 from threading import RLock
 
 
@@ -83,7 +84,7 @@ class InMemoryVectorStore(VectorStore):
             self._records.extend(records)
 
     def search(self, query_vector: np.ndarray, k: int) -> list[SearchHit]:
-        return self.search_batch(np.asarray(query_vector).reshape(1, -1), k)[0]
+        return self.search_batch(single_query(query_vector), k)[0]
 
     def search_batch(self, queries: np.ndarray, k: int) -> list[list[SearchHit]]:
         queries = l2_normalize(queries)
@@ -98,6 +99,7 @@ class InMemoryVectorStore(VectorStore):
             result = []
             for offset in range(0, len(queries), 32):
                 scores = queries[offset : offset + 32] @ self._vectors.T
+                np.clip(scores, -1.0, 1.0, out=scores)
                 result.extend(
                     [
                         [SearchHit(self._records[i], s) for i, s in top_k(row, k)]
@@ -134,6 +136,7 @@ class InMemoryVectorStore(VectorStore):
                     f,
                     vectors=vectors,
                     records=json.dumps([asdict(r) for r in self._records]),
+                    initialized=self._vectors is not None,
                 )
             (directory / "index.tmp").replace(directory / "index.npz")
 
@@ -145,17 +148,35 @@ class InMemoryVectorStore(VectorStore):
             if (directory / "index.npz").exists():
                 with np.load(directory / "index.npz", allow_pickle=False) as data:
                     records = [Record(**r) for r in json.loads(str(data["records"]))]
-                    store.add(data["vectors"], records)
+                    vectors = data["vectors"]
+                    initialized = (
+                        bool(data["initialized"])
+                        if "initialized" in data.files
+                        else not (not records and vectors.shape == (0, 1))
+                    )
+                    if initialized:
+                        store.add(vectors, records)
+                    elif records or vectors.shape != (0, 1):
+                        raise ValueError("invalid empty index")
             else:
                 # Read the original export format, validating before publishing.
                 records = [
                     Record(**json.loads(line))
                     for line in (directory / "records.jsonl").read_text().splitlines()
                 ]
-                store.add(
-                    np.load(directory / "vectors.npy", allow_pickle=False), records
-                )
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+                if records or (directory / "vectors.npy").exists():
+                    store.add(
+                        np.load(directory / "vectors.npy", allow_pickle=False), records
+                    )
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            BadZipFile,
+            EOFError,
+            UnicodeError,
+        ) as exc:
             raise ValueError("corrupt or incompatible index archive") from exc
         return store
 

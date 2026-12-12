@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from threading import RLock
 import numpy as np
-from .similarity import l2_normalize, top_k
+from .similarity import l2_normalize, top_k, single_query
 from .vectorstore import SearchHit
 
 
@@ -19,7 +19,7 @@ def tokenize(text: str) -> list[str]:
 
 class BM25:
     def __init__(self, records, k1=1.2, b=0.75):
-        if k1 <= 0 or not 0 <= b <= 1:
+        if not np.isfinite(k1) or k1 <= 0 or not 0 <= b <= 1:
             raise ValueError("invalid BM25 parameters")
         self.records = records
         self.k1, self.b = k1, b
@@ -30,7 +30,7 @@ class BM25:
 
     def search(self, query, k):
         scores = np.zeros(len(self.records))
-        for term in set(tokenize(query)):
+        for term in sorted(set(tokenize(query))):
             df = self.df[term]
             idf = math.log1p((len(self.records) - df + 0.5) / (df + 0.5))
             tf = np.array([t[term] for t in self.terms])
@@ -40,7 +40,7 @@ class BM25:
                 * (self.k1 + 1)
                 / (
                     tf
-                    + self.k1 * (1 - self.b + self.b * self.lengths / max(self.avg, 1))
+                    + self.k1 * (1 - self.b + self.b * self.lengths / (self.avg or 1.0))
                 )
             )
         return [SearchHit(self.records[i], s) for i, s in top_k(scores, k) if s > 0]
@@ -71,6 +71,8 @@ class HNSWIndex:
         vectors = l2_normalize(vectors)
         if len(vectors) != len(records) or m < 2 or ef_construction < m:
             raise ValueError("invalid HNSW construction configuration")
+        if len({record.id for record in records}) != len(records):
+            raise ValueError("duplicate record ID")
         self.records, self.dim = records, vectors.shape[1]
         self.lock = RLock()
         self.config = dict(m=m, ef_construction=ef_construction, seed=seed)
@@ -85,21 +87,22 @@ class HNSWIndex:
             self.index.add_items(vectors, np.arange(len(records)), num_threads=1)
 
     def search(self, query, k, ef=64):
-        return self.search_batch(np.asarray(query).reshape(1, -1), k, ef)[0]
+        return self.search_batch(single_query(query), k, ef)[0]
 
     def search_batch(self, queries, k, ef=64):
         queries = l2_normalize(queries)
         if queries.shape[1] != self.dim or k < 0 or ef < 1:
             raise ValueError("invalid HNSW query")
         k = min(k, len(self.records))
-        if k == 0:
+        if k == 0 or len(queries) == 0:
             return [[] for _ in queries]
         with self.lock:
             self.index.set_ef(max(ef, k))
             labels, distances = self.index.knn_query(queries, k=k, num_threads=1)
+        scores = np.clip(1 - distances, -1.0, 1.0)
         return [
-            [SearchHit(self.records[int(i)], float(1 - d)) for i, d in zip(row, ds)]
-            for row, ds in zip(labels, distances)
+            [SearchHit(self.records[int(i)], float(score)) for i, score in zip(row, ss)]
+            for row, ss in zip(labels, scores)
         ]
 
     def save(self, path):
@@ -123,6 +126,15 @@ class HNSWIndex:
         path = Path(path)
         try:
             manifest = json.loads(path.with_suffix(path.suffix + ".json").read_text())
+            config = manifest["config"]
+            if (
+                not isinstance(config, dict)
+                or set(config) != {"m", "ef_construction", "seed"}
+                or any(type(value) is not int for value in config.values())
+                or config["m"] < 2
+                or config["ef_construction"] < config["m"]
+            ):
+                raise ValueError("invalid HNSW configuration")
             if (
                 manifest["version"] != 1
                 or manifest["space"] != "cosine"
@@ -134,7 +146,7 @@ class HNSWIndex:
         except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             raise ValueError("invalid HNSW manifest") from exc
         obj = cls.__new__(cls)
-        obj.config = manifest["config"]
+        obj.config = config
         obj.records, obj.dim = records, dim
         obj.lock = RLock()
         obj.index = hnswlib.Index(space="cosine", dim=dim)

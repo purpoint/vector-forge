@@ -9,4 +9,4 @@ COPY benchmarks ./benchmarks
 USER app
 ENV VECTORFORGE_DATA=/data
 EXPOSE 8000
-CMD ["uvicorn", "vectorforge.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["uvicorn", "vectorforge.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
