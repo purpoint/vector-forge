@@ -16,4 +16,9 @@ jobs:
       - run: pytest -q
       - run: python -m eval.harness
       - run: python -m eval.check_artifacts
-      - run: pip install pip-audit && pip-audit --local
+      - name: Export resolved project dependencies
+        run: python -m eval.dependencies > /tmp/vectorforge-ci-requirements.txt
+      - name: Audit project dependencies
+        run: |
+          pip install pip-audit
+          pip-audit -r /tmp/vectorforge-ci-requirements.txt --no-deps --disable-pip
