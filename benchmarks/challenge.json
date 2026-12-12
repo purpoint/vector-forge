@@ -1,0 +1,808 @@
+{
+  "provenance": "Original small regression corpus authored for VectorForge, released under CC0-1.0. Explicit labels are inspectable; no claims of independent human adjudication.",
+  "split": "test",
+  "queries": 20,
+  "k": 3,
+  "per_query": [
+    {
+      "question": "The Harbor dinner begins at 19:00 in the Oak Room.",
+      "category": "exact",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "The Harbor dinner begins at 19:00 in the Oak Room.",
+      "category": "exact",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "The Harbor dinner begins at 19:00 in the Oak Room.",
+      "category": "exact",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "The Harbor dinner begins at 19:00 in the Oak Room.",
+      "category": "exact",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Mercury is the closest planet to the Sun.",
+      "category": "exact",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Mercury is the closest planet to the Sun.",
+      "category": "exact",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Mercury is the closest planet to the Sun.",
+      "category": "exact",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Mercury is the closest planet to the Sun.",
+      "category": "exact",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python is a programming language.",
+      "category": "exact",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python is a programming language.",
+      "category": "exact",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python is a programming language.",
+      "category": "exact",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python is a programming language.",
+      "category": "exact",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Recovery keys are stored offline.",
+      "category": "exact",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Recovery keys are stored offline.",
+      "category": "exact",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Recovery keys are stored offline.",
+      "category": "exact",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Recovery keys are stored offline.",
+      "category": "exact",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Where should attendees go for the afternoon Harbor session?",
+      "category": "paraphrase",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Where should attendees go for the afternoon Harbor session?",
+      "category": "paraphrase",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Where should attendees go for the afternoon Harbor session?",
+      "category": "paraphrase",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Where should attendees go for the afternoon Harbor session?",
+      "category": "paraphrase",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Which pet makes a purring sound?",
+      "category": "paraphrase",
+      "method": "exact",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Which pet makes a purring sound?",
+      "category": "paraphrase",
+      "method": "bm25",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Which pet makes a purring sound?",
+      "category": "paraphrase",
+      "method": "hnsw",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Which pet makes a purring sound?",
+      "category": "paraphrase",
+      "method": "hybrid",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Which reptile squeezes its prey?",
+      "category": "paraphrase",
+      "method": "exact",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Which reptile squeezes its prey?",
+      "category": "paraphrase",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Which reptile squeezes its prey?",
+      "category": "paraphrase",
+      "method": "hnsw",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Which reptile squeezes its prey?",
+      "category": "paraphrase",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Which programming tool installs packages?",
+      "category": "paraphrase",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Which programming tool installs packages?",
+      "category": "paraphrase",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Which programming tool installs packages?",
+      "category": "paraphrase",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Which programming tool installs packages?",
+      "category": "paraphrase",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "ZephyrX9",
+      "category": "rare",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "ZephyrX9",
+      "category": "rare",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "ZephyrX9",
+      "category": "rare",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "ZephyrX9",
+      "category": "rare",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Hg atomic number 80",
+      "category": "rare",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Hg atomic number 80",
+      "category": "rare",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Hg atomic number 80",
+      "category": "rare",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Hg atomic number 80",
+      "category": "rare",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "nonvenomous constriction",
+      "category": "rare",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "nonvenomous constriction",
+      "category": "rare",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "nonvenomous constriction",
+      "category": "rare",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "nonvenomous constriction",
+      "category": "rare",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "pip",
+      "category": "rare",
+      "method": "exact",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "pip",
+      "category": "rare",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "pip",
+      "category": "rare",
+      "method": "hnsw",
+      "hit": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "pip",
+      "category": "rare",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Mercury",
+      "category": "ambiguous",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 0.5,
+      "ndcg": 0.6934264036172708
+    },
+    {
+      "question": "Mercury",
+      "category": "ambiguous",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Mercury",
+      "category": "ambiguous",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 0.5,
+      "ndcg": 0.6934264036172708
+    },
+    {
+      "question": "Mercury",
+      "category": "ambiguous",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python",
+      "category": "ambiguous",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python",
+      "category": "ambiguous",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python",
+      "category": "ambiguous",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python",
+      "category": "ambiguous",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Harbor registration",
+      "category": "ambiguous",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Harbor registration",
+      "category": "ambiguous",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Harbor registration",
+      "category": "ambiguous",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Harbor registration",
+      "category": "ambiguous",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "domestic mammals",
+      "category": "ambiguous",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "domestic mammals",
+      "category": "ambiguous",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "domestic mammals",
+      "category": "ambiguous",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "domestic mammals",
+      "category": "ambiguous",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "ZephyrX9 full snapshots every twelve hours",
+      "category": "negative",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "ZephyrX9 full snapshots every twelve hours",
+      "category": "negative",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "ZephyrX9 full snapshots every twelve hours",
+      "category": "negative",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "ZephyrX9 full snapshots every twelve hours",
+      "category": "negative",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Harbor workshop Oak Room 19:00",
+      "category": "negative",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "Harbor workshop Oak Room 19:00",
+      "category": "negative",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Harbor workshop Oak Room 19:00",
+      "category": "negative",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "Harbor workshop Oak Room 19:00",
+      "category": "negative",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Python language snake packages",
+      "category": "negative",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Python language snake packages",
+      "category": "negative",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Python language snake packages",
+      "category": "negative",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Python language snake packages",
+      "category": "negative",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Mercury planet liquid symbol Hg",
+      "category": "negative",
+      "method": "exact",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Mercury planet liquid symbol Hg",
+      "category": "negative",
+      "method": "bm25",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Mercury planet liquid symbol Hg",
+      "category": "negative",
+      "method": "hnsw",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Mercury planet liquid symbol Hg",
+      "category": "negative",
+      "method": "hybrid",
+      "hit": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    }
+  ]
+}

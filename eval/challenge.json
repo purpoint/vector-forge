@@ -1,0 +1,42 @@
+{
+  "provenance": "Original small regression corpus authored for VectorForge, released under CC0-1.0. Explicit labels are inspectable; no claims of independent human adjudication.",
+  "documents": [
+    {"doc_id":"harbor","text":"The Harbor workshop begins at 14:20 in the Maple Room. Registration closes Friday."},
+    {"doc_id":"harbor-negative","text":"The Harbor dinner begins at 19:00 in the Oak Room. Registration closes Monday."},
+    {"doc_id":"mercury-planet","text":"Mercury is the closest planet to the Sun. It orbits the Sun in 88 Earth days."},
+    {"doc_id":"mercury-element","text":"Mercury is a chemical element with symbol Hg and atomic number 80. It is liquid at room temperature."},
+    {"doc_id":"python-language","text":"Python is a programming language. Its package installer is pip."},
+    {"doc_id":"python-animal","text":"A python is a nonvenomous snake that kills prey by constriction."},
+    {"doc_id":"backup","text":"The ZephyrX9 backup uses incremental snapshots every six hours. Recovery keys are stored offline."},
+    {"doc_id":"backup-negative","text":"The ZephyrX8 backup uses full snapshots every twelve hours. Recovery keys are stored in a vault."},
+    {"doc_id":"cats","text":"Cats are feline mammals. Many domestic cats purr when relaxed."},
+    {"doc_id":"dogs","text":"Dogs are canine mammals. Many domestic dogs bark when excited."}
+  ],
+  "questions": [
+    {"question":"The Harbor workshop begins at 14:20 in the Maple Room.","relevant_doc_ids":["harbor"],"category":"exact","split":"dev"},
+    {"question":"When does the Harbor dinner start?","relevant_doc_ids":["harbor-negative"],"category":"negative","split":"dev"},
+    {"question":"What is the symbol for mercury?","relevant_doc_ids":["mercury-element"],"category":"disambiguation","split":"dev"},
+    {"question":"ZephyrX8","relevant_doc_ids":["backup-negative"],"category":"rare","split":"dev"},
+    {"question":"feline pets","relevant_doc_ids":["cats"],"category":"paraphrase","split":"dev"},
+    {"question":"The Harbor dinner begins at 19:00 in the Oak Room.","relevant_doc_ids":["harbor-negative"],"category":"exact","split":"test"},
+    {"question":"Mercury is the closest planet to the Sun.","relevant_doc_ids":["mercury-planet"],"category":"exact","split":"test"},
+    {"question":"Python is a programming language.","relevant_doc_ids":["python-language"],"category":"exact","split":"test"},
+    {"question":"Recovery keys are stored offline.","relevant_doc_ids":["backup"],"category":"exact","split":"test"},
+    {"question":"Where should attendees go for the afternoon Harbor session?","relevant_doc_ids":["harbor"],"category":"paraphrase","split":"test"},
+    {"question":"Which pet makes a purring sound?","relevant_doc_ids":["cats"],"category":"paraphrase","split":"test"},
+    {"question":"Which reptile squeezes its prey?","relevant_doc_ids":["python-animal"],"category":"paraphrase","split":"test"},
+    {"question":"Which programming tool installs packages?","relevant_doc_ids":["python-language"],"category":"paraphrase","split":"test"},
+    {"question":"ZephyrX9","relevant_doc_ids":["backup"],"category":"rare","split":"test"},
+    {"question":"Hg atomic number 80","relevant_doc_ids":["mercury-element"],"category":"rare","split":"test"},
+    {"question":"nonvenomous constriction","relevant_doc_ids":["python-animal"],"category":"rare","split":"test"},
+    {"question":"pip","relevant_doc_ids":["python-language"],"category":"rare","split":"test"},
+    {"question":"Mercury","relevant_doc_ids":["mercury-planet","mercury-element"],"category":"ambiguous","split":"test"},
+    {"question":"Python","relevant_doc_ids":["python-language","python-animal"],"category":"ambiguous","split":"test"},
+    {"question":"Harbor registration","relevant_doc_ids":["harbor","harbor-negative"],"category":"ambiguous","split":"test"},
+    {"question":"domestic mammals","relevant_doc_ids":["cats","dogs"],"category":"ambiguous","split":"test"},
+    {"question":"ZephyrX9 full snapshots every twelve hours","relevant_doc_ids":["backup"],"category":"negative","split":"test"},
+    {"question":"Harbor workshop Oak Room 19:00","relevant_doc_ids":["harbor"],"category":"negative","split":"test"},
+    {"question":"Python language snake packages","relevant_doc_ids":["python-language"],"category":"negative","split":"test"},
+    {"question":"Mercury planet liquid symbol Hg","relevant_doc_ids":["mercury-planet"],"category":"negative","split":"test"}
+  ]
+}
