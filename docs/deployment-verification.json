@@ -1,10 +1,10 @@
 {
-  "verified_date": "2026-12-13",
+  "verified_date": "2026-12-14",
   "timezone": "Asia/Kolkata",
   "url": "https://vector-forge-xvi8.onrender.com/",
-  "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
-  "render_deployment": "dep-dcfd0frbc2fs73d1qkv0",
-  "scope": "Functional checks of the automatic deployment of 1347550. The Blueprint remained synced to the unchanged render.yaml from afd8288.",
+  "source_commit": "0f6f393468d195c097705871d4d8f4a07626abb1",
+  "render_deployment": "dep-dcfe7cfb9u1s73cl0qag",
+  "scope": "CI and live API verification of 0f6f393 after the Node.js 24 action upgrades. Earlier dashboard checks are retained with their source commits.",
   "paid_inference_calls_made": false,
   "local_checks": {
     "python_tests_passed": 100,
@@ -45,18 +45,6 @@
     "recorded_benchmarks": true,
     "private_responses_not_cached": true
   },
-  "live_dashboard_checks": {
-    "offline_provider": true,
-    "dashboard_load": true,
-    "collection_creation": true,
-    "document_ingestion": true,
-    "default_all_method_comparison": true,
-    "recorded_benchmark_tables": true,
-    "failure_inspection": true,
-    "document_deletion": true,
-    "collection_deletion": true,
-    "no_browser_errors": true
-  },
   "limitations": [
     "Free-tier cold starts",
     "Ephemeral SQLite storage; no purchased persistent disk",
@@ -86,8 +74,8 @@
     "paid_api_providers_enabled": false
   },
   "ci": {
-    "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
-    "url": "https://github.com/purpoint/vector-forge/actions/runs/49138141591",
+    "source_commit": "0f6f393468d195c097705871d4d8f4a07626abb1",
+    "url": "https://github.com/purpoint/vector-forge/actions/runs/49146966550",
     "conclusion": "success",
     "python_versions": [
       "3.10",
@@ -99,7 +87,17 @@
       "Original evaluation harness",
       "Benchmark artifact consistency",
       "Resolved project dependency audit"
-    ]
+    ],
+    "actions": {
+      "actions/checkout": "v6",
+      "actions/setup-python": "v6"
+    },
+    "annotation_counts": {
+      "test (3.10)": 0,
+      "test (3.12)": 0
+    },
+    "warnings": 0,
+    "warning_scope": "GitHub Actions check-run annotations. Both jobs reported zero annotations, including no Node.js 20 deprecation warning."
   },
   "earlier_live_dashboard_verification": {
     "source_commit": "41e9e1951c3a4b3e7bc1ec70a12f1532a8cb9e24",
@@ -122,13 +120,30 @@
       "no_uncaught_browser_errors": true
     }
   },
-  "live_checks_scope": "The live API and dashboard checks used synthetic documents after deployment. Test collections were cleaned up.",
+  "live_checks_scope": "All 26 live API checks passed after deployment. Synthetic test collections were cleaned up. Dashboard workflows were last verified on 1347550.",
   "render_trigger": "Auto-Deploy",
   "render_status": "Live",
-  "render_duration_seconds": 104,
-  "dashboard_table_rows": {
-    "performance": 16,
-    "quality": 15,
-    "failures": 20
-  }
+  "render_duration_seconds": 102,
+  "earlier_live_dashboard_verification_1347550": {
+    "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
+    "verified_date": "2026-12-13",
+    "checks": {
+      "offline_provider": true,
+      "dashboard_load": true,
+      "collection_creation": true,
+      "document_ingestion": true,
+      "default_all_method_comparison": true,
+      "recorded_benchmark_tables": true,
+      "failure_inspection": true,
+      "document_deletion": true,
+      "collection_deletion": true,
+      "no_browser_errors": true
+    },
+    "table_rows": {
+      "performance": 16,
+      "quality": 15,
+      "failures": 20
+    }
+  },
+  "render_deployment_started_at": "2026-12-13T23:58:01+05:30"
 }
