@@ -2,9 +2,9 @@
   "verified_date": "2026-12-13",
   "timezone": "Asia/Kolkata",
   "url": "https://vector-forge-xvi8.onrender.com/",
-  "source_commit": "41e9e1951c3a4b3e7bc1ec70a12f1532a8cb9e24",
-  "render_deployment": "dep-dcerf92u0lps73dqca0g",
-  "scope": "Functional verification of the live deployment; recorded benchmark consistency, not a new benchmark or load test.",
+  "source_commit": "afd8288412436b5a3cf1203697253c1faed7bbec",
+  "render_deployment": "dep-dcfc8s942hec73867uig",
+  "scope": "Functional verification after associating the existing service with its synced Blueprint; earlier local checks and dashboard coverage retained separately. No new benchmark or load test.",
   "paid_inference_calls_made": false,
   "local_checks": {
     "python_tests_passed": 100,
@@ -14,7 +14,8 @@
       "hash": 3600,
       "semantic": 4500
     },
-    "warning": "Upstream Starlette/AnyIO BlockingPortal deprecation"
+    "warning": "Upstream Starlette/AnyIO BlockingPortal deprecation",
+    "scope": "Earlier local checks, before Blueprint association; not rerun for the association."
   },
   "live_api_checks": {
     "readiness": true,
@@ -48,18 +49,13 @@
     "offline_provider": true,
     "dashboard_load": true,
     "collection_creation": true,
-    "separate_browser_isolation": true,
     "document_ingestion": true,
     "default_all_method_comparison": true,
-    "available_method_comparison": true,
     "recorded_benchmark_tables": true,
     "failure_inspection": true,
-    "mobile_no_document_overflow": true,
-    "replacement_consistency": true,
     "document_deletion": true,
     "collection_deletion": true,
-    "secure_session_cookie": true,
-    "no_uncaught_browser_errors": true
+    "no_browser_errors": true
   },
   "limitations": [
     "Free-tier cold starts",
@@ -67,5 +63,62 @@
     "Cookie-based access without account recovery",
     "Offline hash embeddings; semantic models and reranking disabled",
     "No Render load test or paid-provider inference test"
-  ]
+  ],
+  "blueprint": {
+    "id": "exs-dcfcm6g473hc73a7pnpg",
+    "name": "VectorForge Demo",
+    "url": "https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/resources",
+    "status": "Synced",
+    "auto_sync": true,
+    "branch": "main",
+    "path": "render.yaml",
+    "sync_id": "exe-dcfcm6o473hc73a7po50",
+    "service_id": "srv-d918fejeo5us73cjsh00",
+    "existing_service_reused": true,
+    "plan": "free",
+    "instances": 1
+  },
+  "provider_configuration": {
+    "VECTORFORGE_EMBEDDER": "hash",
+    "VECTORFORGE_RERANK": "0",
+    "paid_api_providers_enabled": false
+  },
+  "ci": {
+    "source_commit": "afd8288412436b5a3cf1203697253c1faed7bbec",
+    "url": "https://github.com/purpoint/vector-forge/actions/runs/49132774336",
+    "conclusion": "success",
+    "python_versions": [
+      "3.10",
+      "3.12"
+    ],
+    "checks": [
+      "Python regressions",
+      "Node dashboard regressions",
+      "Original evaluation harness",
+      "Benchmark artifact consistency",
+      "Resolved project dependency audit"
+    ]
+  },
+  "earlier_live_dashboard_verification": {
+    "source_commit": "41e9e1951c3a4b3e7bc1ec70a12f1532a8cb9e24",
+    "verified_date": "2026-12-13",
+    "checks": {
+      "offline_provider": true,
+      "dashboard_load": true,
+      "collection_creation": true,
+      "separate_browser_isolation": true,
+      "document_ingestion": true,
+      "default_all_method_comparison": true,
+      "available_method_comparison": true,
+      "recorded_benchmark_tables": true,
+      "failure_inspection": true,
+      "mobile_no_document_overflow": true,
+      "replacement_consistency": true,
+      "document_deletion": true,
+      "collection_deletion": true,
+      "secure_session_cookie": true,
+      "no_uncaught_browser_errors": true
+    }
+  },
+  "live_checks_scope": "API and dashboard checks ran after the Blueprint association; own synthetic fixtures were cleaned up."
 }
