@@ -2,9 +2,9 @@
   "verified_date": "2026-12-14",
   "timezone": "Asia/Kolkata",
   "url": "https://vector-forge-xvi8.onrender.com/",
-  "source_commit": "cb252e35b6ec2c6d02e56ae86ea7b2d865691d55",
-  "render_deployment": "dep-dcfegegu01pc73ba6eeg",
-  "scope": "CI, live API and dashboard verification of cb252e3. The Blueprint remained synced with unchanged deployment configuration.",
+  "source_commit": "f7269de60bc62e1443e1e17ffc508cd2b38514f4",
+  "render_deployment": "dep-dcfevfbbc2fs73d4kf90",
+  "scope": "CI, live API and dashboard verification of f7269de. The Blueprint remained synced with unchanged deployment configuration.",
   "paid_inference_calls_made": false,
   "local_checks": {
     "python_tests_passed": 100,
@@ -74,8 +74,8 @@
     "paid_api_providers_enabled": false
   },
   "ci": {
-    "source_commit": "cb252e35b6ec2c6d02e56ae86ea7b2d865691d55",
-    "url": "https://github.com/purpoint/vector-forge/actions/runs/49149031032",
+    "source_commit": "f7269de60bc62e1443e1e17ffc508cd2b38514f4",
+    "url": "https://github.com/purpoint/vector-forge/actions/runs/49152442268",
     "conclusion": "success",
     "python_versions": [
       "3.10",
@@ -120,10 +120,10 @@
       "no_uncaught_browser_errors": true
     }
   },
-  "live_checks_scope": "All 26 API checks and 10 dashboard checks passed on cb252e3 after deployment. Synthetic test documents and collections were cleaned up. No browser errors were observed.",
+  "live_checks_scope": "All 26 API checks and 10 dashboard checks passed on f7269de after deployment. Synthetic test documents and collections were cleaned up. No browser errors were observed.",
   "render_trigger": "Auto-Deploy",
   "render_status": "Live",
-  "render_duration_seconds": 98,
+  "render_duration_seconds": 92,
   "earlier_live_dashboard_verification_1347550": {
     "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
     "verified_date": "2026-12-13",
