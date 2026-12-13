@@ -4,7 +4,7 @@ A Python retrieval engine and benchmarking lab: inspect exact NumPy search, HNSW
 
 [Live demo](https://vector-forge-xvi8.onrender.com/) · [API reference](https://vector-forge-xvi8.onrender.com/docs) · [Health](https://vector-forge-xvi8.onrender.com/health) · [Readiness](https://vector-forge-xvi8.onrender.com/ready)
 
-The [VectorForge Demo Blueprint](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/resources) manages the free Render service. The latest verification on **14 December 2026** confirmed private collections, all four retrieval methods and secure cookies on `a4b2401`. Paid API providers are disabled. The demo uses offline hash embeddings with reranking off. The free instance can take 50 seconds or more to wake and uses temporary storage. Use disposable sample documents. See [deployment and verification](#render-demo-and-verification).
+The [VectorForge Demo Blueprint](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/resources) manages the free Render service. The latest verification on **14 December 2026** confirmed private collections, all four retrieval methods and secure cookies on `ccbc5e8`. Paid API providers are disabled. The demo uses offline hash embeddings with reranking off. The free instance can take 50 seconds or more to wake and uses temporary storage. Use disposable sample documents. See [deployment and verification](#render-demo-and-verification).
 
 ![Retrieval dashboard](docs/dashboard.jpg)
 
@@ -147,21 +147,21 @@ At 1K and 10K vectors, exact search is faster than HNSW at ef=200. At 100K, HNSW
 
 The build sets `HNSWLIB_NO_NATIVE=1` and force-reinstalls hnswlib 0.8.0 from source with both the pip cache and binary wheels disabled. This avoids reusing a wheel compiled for a different build host's CPU. HNSW comparisons previously returned 502; search, rebuild and replacement now pass after this portable rebuild. The original crash's precise native failure was not established from the available logs.
 
-Render automatically deploys pushes to `main` and syncs changes to the root `render.yaml`. The [last Blueprint sync](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/sync/exe-dcfcm6o473hc73a7po50) associated the existing service with `afd8288`. The deployment configuration is unchanged through `a4b2401`. The last observed Blueprint status was **Synced**, with no new configuration sync required.
+Render automatically deploys pushes to `main` and syncs changes to the root `render.yaml`. The [last Blueprint sync](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/sync/exe-dcfcm6o473hc73a7po50) associated the existing service with `afd8288`. The deployment configuration is unchanged through `ccbc5e8`. The last observed Blueprint status was **Synced**, with no new configuration sync required.
 
-On 14 December 2026, the [Render auto-deploy](https://dashboard.render.com/web/srv-d918fejeo5us73cjsh00/deploys/dep-dcffg5p42hec738apc7g) for [`a4b2401`](https://github.com/purpoint/vector-forge/commit/a4b2401b57f46dbdac43b02d293413449d3977ef) went live in 1 minute 40 seconds. The [verification record](docs/deployment-verification.json) lists the individual checks.
+On 14 December 2026, the [Render auto-deploy](https://dashboard.render.com/web/srv-d918fejeo5us73cjsh00/deploys/dep-dcffka6k1f9s73asdrt0) for [`ccbc5e8`](https://github.com/purpoint/vector-forge/commit/ccbc5e8ddcc4e1481c2af9cdf8621d89359d5194) went live in 1 minute 41 seconds. The [verification record](docs/deployment-verification.json) lists the individual checks.
 
 | Verification | Result |
 |---|---|
 | Earlier local regression suites | 100 Python tests and 5 Node dashboard tests passed |
 | Earlier lint and benchmark artifact consistency | Passed; 3,600 hash and 4,500 semantic per-query metric records checked |
-| CI for `a4b2401` | [Passed on Python 3.10 and 3.12](https://github.com/purpoint/vector-forge/actions/runs/49156219258), including regression suites, artifact checks and dependency audits. Both jobs reported zero CI warnings and zero check-run annotations. |
+| CI for `ccbc5e8` | [Passed on Python 3.10 and 3.12](https://github.com/purpoint/vector-forge/actions/runs/49157155785), including regression suites, artifact checks and dependency audits. Both jobs reported zero CI warnings and zero check-run annotations. |
 | Blueprint management | Synced with automatic updates enabled. One instance on the $0 Free plan. |
 | Live API | 26 checks passed: health/readiness, exact/HNSW/BM25/hybrid, HNSW rebuild, document replacement/deletion, empty indexes, session isolation including same-name collections, cross-origin rejection, and private cache headers |
 | Cookie and provider settings | Secure, HttpOnly, SameSite=Strict; hash embeddings active and reranking disabled |
-| Live dashboard on `a4b2401` | All 10 checks passed, including ingestion, four-method search, deletion and failure inspection. The dashboard displayed 16 performance rows, 15 quality rows and 20 failure rows without browser errors. |
+| Live dashboard on `ccbc5e8` | All 10 checks passed, including ingestion, four-method search, deletion and failure inspection. The dashboard displayed 16 performance rows, 15 quality rows and 20 failure rows without browser errors. |
 
-All 26 live API checks passed for `a4b2401` after deployment. The checks used synthetic documents and cleaned up the test collections. All 10 dashboard checks also passed on `a4b2401`, including collection creation, ingestion, four-method search, benchmark and failure inspection, and deletion. No browser errors were observed. No paid inference calls were made. The benchmark tables report earlier local experiments. The demo uses hashing, and the live checks measured functionality only.
+All 26 live API checks passed for `ccbc5e8` after deployment. The checks used synthetic documents and cleaned up the test collections. All 10 dashboard checks also passed on `ccbc5e8`, including collection creation, ingestion, four-method search, benchmark and failure inspection, and deletion. No browser errors were observed. No paid inference calls were made. The benchmark tables report earlier local experiments. The demo uses hashing, and the live checks measured functionality only.
 
 The workflow now uses `actions/checkout@v6` and `actions/setup-python@v6`, which run on Node.js 24. This removed the Node.js 20 deprecation warning. Zero CI warnings refers to GitHub Actions annotations. The earlier local test run reported an upstream Starlette/AnyIO deprecation warning. The local tests and lint checks predate the Blueprint association. The JSON record separately preserves earlier browser checks for replacement consistency, session isolation and the 390px mobile layout.
 
