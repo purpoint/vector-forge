@@ -1,0 +1,71 @@
+{
+  "verified_date": "2026-12-13",
+  "timezone": "Asia/Kolkata",
+  "url": "https://vector-forge-xvi8.onrender.com/",
+  "source_commit": "41e9e1951c3a4b3e7bc1ec70a12f1532a8cb9e24",
+  "render_deployment": "dep-dcerf92u0lps73dqca0g",
+  "scope": "Functional verification of the live deployment; recorded benchmark consistency, not a new benchmark or load test.",
+  "paid_inference_calls_made": false,
+  "local_checks": {
+    "python_tests_passed": 100,
+    "dashboard_tests_passed": 5,
+    "ruff_select_F": "passed",
+    "artifact_metric_records": {
+      "hash": 3600,
+      "semantic": 4500
+    },
+    "warning": "Upstream Starlette/AnyIO BlockingPortal deprecation"
+  },
+  "live_api_checks": {
+    "readiness": true,
+    "paid_embedding_providers_disabled": true,
+    "health": true,
+    "secure_session_cookie": true,
+    "httponly_session_cookie": true,
+    "samesite_strict_session_cookie": true,
+    "browser_origin_collection_create": true,
+    "document_ingestion": true,
+    "unowned_search_blocked": true,
+    "unowned_delete_blocked": true,
+    "unowned_listing_hidden": true,
+    "all_four_retrieval_methods": true,
+    "document_replacement": true,
+    "replacement_consistency": true,
+    "separate_collection_same_name": true,
+    "same_name_still_isolated": true,
+    "cross_origin_mutation_blocked": true,
+    "reranking_disabled": true,
+    "ann_rebuild": true,
+    "ann_after_rebuild": true,
+    "dot_id_ingestion": true,
+    "dot_id_deletion": true,
+    "document_deletion": true,
+    "empty_index_consistency": true,
+    "recorded_benchmarks": true,
+    "private_responses_not_cached": true
+  },
+  "live_dashboard_checks": {
+    "offline_provider": true,
+    "dashboard_load": true,
+    "collection_creation": true,
+    "separate_browser_isolation": true,
+    "document_ingestion": true,
+    "default_all_method_comparison": true,
+    "available_method_comparison": true,
+    "recorded_benchmark_tables": true,
+    "failure_inspection": true,
+    "mobile_no_document_overflow": true,
+    "replacement_consistency": true,
+    "document_deletion": true,
+    "collection_deletion": true,
+    "secure_session_cookie": true,
+    "no_uncaught_browser_errors": true
+  },
+  "limitations": [
+    "Free-tier cold starts",
+    "Ephemeral SQLite storage; no purchased persistent disk",
+    "Cookie-based access without account recovery",
+    "Offline hash embeddings; semantic models and reranking disabled",
+    "No Render load test or paid-provider inference test"
+  ]
+}

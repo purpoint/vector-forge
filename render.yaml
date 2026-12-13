@@ -1,0 +1,25 @@
+# Verified configuration for the existing vector-forge service.
+# No API keys, paid inference extras, or paid storage are required.
+services:
+  - type: web
+    name: vector-forge
+    runtime: python
+    repo: https://github.com/purpoint/vector-forge
+    branch: main
+    region: singapore
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: >-
+      HNSWLIB_NO_NATIVE=1 python -m pip install --no-cache-dir -r requirements.txt
+      && HNSWLIB_NO_NATIVE=1 python -m pip install --force-reinstall --no-deps --no-cache-dir --no-binary=hnswlib hnswlib==0.8.0
+    startCommand: uvicorn vectorforge.api:app --host 0.0.0.0 --port $PORT --app-dir . --workers 1 --no-access-log
+    healthCheckPath: /ready
+    envVars:
+      - key: HNSWLIB_NO_NATIVE
+        value: "1"
+      - key: VECTORFORGE_SECURE_COOKIE
+        value: "1"
+      - key: VECTORFORGE_EMBEDDER
+        value: hash
+      - key: VECTORFORGE_RERANK
+        value: "0"

@@ -2,9 +2,9 @@
 
 A Python retrieval engine and benchmarking lab: inspect exact NumPy search, HNSW approximation, BM25, reciprocal rank fusion and optional local cross-encoder reranking on the same corpus. FastAPI serves a browser playground with private session collections, ranked passages and recorded experiment charts.
 
-[Existing public demo](https://vector-forge-xvi8.onrender.com/) · [API reference](https://vector-forge-xvi8.onrender.com/docs)
+[Live demo](https://vector-forge-xvi8.onrender.com/) · [API reference](https://vector-forge-xvi8.onrender.com/docs) · [Health](https://vector-forge-xvi8.onrender.com/health) · [Readiness](https://vector-forge-xvi8.onrender.com/ready)
 
-The public deployment may run an older release. This upgrade does not deploy it. Never place sensitive material in the old shared-index demo.
+Verified on **13 December 2026**: merged main `41e9e19` is live on Render with private session collections, all four retrieval methods, and Secure cookies. Paid API providers are disabled: the demo uses offline hash embeddings and no reranking. The free instance can take 50 seconds or more to wake; its storage is ephemeral, so use disposable sample documents. See [deployment and verification](#render-demo-and-verification) below.
 
 ![Retrieval dashboard](docs/dashboard.jpg)
 
@@ -141,6 +141,30 @@ At 1K and 10K vectors, exact search is faster than HNSW at ef=200. At 100K, HNSW
 
 ## Tests and deployment
 
+### Render demo and verification
+
+[render.yaml](render.yaml) records the working configuration for the existing `vector-forge` native Python service: branch `main`, Singapore region, free plan, one Uvicorn worker, `/ready` health checks and access logs disabled. It explicitly sets `VECTORFORGE_EMBEDDER=hash`, `VECTORFORGE_RERANK=0` and `VECTORFORGE_SECURE_COOKIE=1`; no provider credentials are included or needed. Readiness reports `HashEmbedder:md5-whitespace-v1:256`. Reranking requests return 409 while disabled.
+
+The build sets `HNSWLIB_NO_NATIVE=1` and force-reinstalls hnswlib 0.8.0 from source with both the pip cache and binary wheels disabled. This avoids reusing a wheel compiled for a different build host's CPU. HNSW comparisons previously returned 502; search, rebuild and replacement now pass after this portable rebuild. The original crash's precise native failure was not established from the available logs.
+
+The file follows the [Render Blueprint specification](https://render.com/docs/blueprint-spec). To manage the existing service from it, link the repository as a Blueprint and review the proposed changes against the existing `vector-forge` service. The current demo was configured through Render's dashboard; committing this file alone does not link it or synchronize dashboard settings. The recorded auto-deploy setting deploys commits pushed to `main`. No paid plan, persistent disk or hosted inference provider is configured.
+
+The [verified deployment](https://dashboard.render.com/web/srv-d918fejeo5us73cjsh00/deploys/dep-dcerf92u0lps73dqca0g) serves main commit [`41e9e1951c3a4b3e7bc1ec70a12f1532a8cb9e24`](https://github.com/purpoint/vector-forge/commit/41e9e1951c3a4b3e7bc1ec70a12f1532a8cb9e24). Results from 13 December 2026 are recorded in [deployment-verification.json](docs/deployment-verification.json):
+
+| Verification | Result |
+|---|---|
+| Local regression suites | 100 Python tests and 5 Node dashboard tests passed |
+| Lint and benchmark artifact consistency | Passed; 3,600 hash and 4,500 semantic per-query metric records checked |
+| Live API | 26 checks passed: health/readiness, exact/HNSW/BM25/hybrid, HNSW rebuild, document replacement/deletion, empty indexes, session isolation including same-name collections, cross-origin rejection, and private cache headers |
+| Cookie and provider settings | Secure, HttpOnly, SameSite=Strict; hash embeddings active and reranking disabled |
+| Live dashboard | 15 checks passed: collection/document CRUD, four-method comparisons, benchmark tables, failure inspection, separate-browser isolation and 390px mobile layout; no uncaught JavaScript errors |
+
+Live checks used synthetic documents and removed their own test collections. No paid inference calls were made. These are functional smoke checks, not Render load tests or new relevance/performance measurements. The benchmark tables above are recorded local experiments; the live demo uses hashing, not the optional MiniLM/reranker configuration. One upstream Starlette/AnyIO deprecation warning remains in the Python suite.
+
+Known demo limitations: the free service sleeps when idle, has limited memory/CPU and no persistent disk. Its SQLite data can disappear on redeploy or instance replacement. Session cookies expire after seven days, and losing a cookie loses access to its collections; there is no account recovery. Hash embeddings do not provide semantic understanding. Index builds serialize API work. This is a bounded retrieval demo without production backups, encryption at rest or production-grade abuse controls; use non-sensitive, disposable data. General resource limits and recovery details follow below.
+
+### Regression checks and other deployment options
+
 The complete suite passes **100 Python tests and 5 dashboard script tests**, including original regressions, exact/batch parity, numerical edge cases, ANN recall and checked restoration, BM25/RRF, SQLite transactions and corruption, concurrent mutations/reads, session isolation, rate limiting, restart persistence and legacy index imports. API tests use isolated temporary databases and offline providers even when operator environment settings select a different data directory or model. The original seven-query results remain Hit@1=0.857 and Hit@3=1.000. Run `node --test tests/dashboard.test.cjs` with Node 18+ for the dashboard script regressions (no npm dependencies). CI runs Python 3.10/3.12 tests, the dashboard checks, the original harness, deterministic artifact checks and a vulnerability audit of each interpreter’s resolved project dependency graph. Build/audit tooling and unrelated runner packages are excluded from that graph. Optional semantic evaluation is a separate explicit run; CI does not download models.
 
 Local checks also verified independent process restarts, browser ingestion/search/restart workflows, a narrow responsive layout, absence of browser console errors, Docker build and a disposable container persistence/backend smoke test. Both pinned project dependency sets returned zero known vulnerabilities in pip-audit at verification time. A broader review found four unfixed orjson advisories in the manually installed legacy Voyage SDK → LangChain/LangSmith chain. The SDK is no longer declared or used by this project; the reviewed runtime/semantic/Voyage dependency closure is 58 packages with zero known findings. The old environment packages may still be installed, but they are outside that graph and both locks. Voyage contract tests use HTTPX MockTransport only; no live provider calls were made. Audit results are point-in-time, not a guarantee against future advisories.
@@ -156,6 +180,6 @@ Resource limits: 300KB HTTP body, 200,000 characters/document, 256 chunks/docume
 
 A session cookie is a bearer capability, not an account system. It prevents other visitors from listing or mutating your collections; anyone holding the cookie has access. There is no cloud synchronization, SSO, cross-device recovery, encryption at rest, distributed index or production-grade abuse defense. Browser cookies expire after seven days while collections remain stored. Free-tier ephemeral filesystems lose data on redeploy/replacement unless persistent storage is available. Existing old shared collections are not imported into visitor-private collections automatically.
 
-For corrupted authoritative SQLite storage, restore a backup rather than discarding data. Rebuild handles derived indexes, not database repair or re-embedding into a different model space. pgvector is unsupported. Hosted providers and GPU performance were not tested. No deployment or merge is included.
+For corrupted authoritative SQLite storage, restore a backup rather than discarding data. Rebuild handles derived indexes, not database repair or re-embedding into a different model space. pgvector is unsupported. Hosted providers and GPU performance were not tested.
 
 Built by [Manan N. Ghodasara](https://github.com/purpoint).
