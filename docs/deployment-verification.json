@@ -2,9 +2,9 @@
   "verified_date": "2026-12-14",
   "timezone": "Asia/Kolkata",
   "url": "https://vector-forge-xvi8.onrender.com/",
-  "source_commit": "0f6f393468d195c097705871d4d8f4a07626abb1",
-  "render_deployment": "dep-dcfe7cfb9u1s73cl0qag",
-  "scope": "CI and live API verification of 0f6f393 after the Node.js 24 action upgrades. Earlier dashboard checks are retained with their source commits.",
+  "source_commit": "0ba771301333073e96057296c54b6f64895611cd",
+  "render_deployment": "dep-dcfe9dqfngtc73fatlpg",
+  "scope": "CI, live API and dashboard verification of 0ba7713. The Blueprint remained synced with unchanged deployment configuration.",
   "paid_inference_calls_made": false,
   "local_checks": {
     "python_tests_passed": 100,
@@ -74,8 +74,8 @@
     "paid_api_providers_enabled": false
   },
   "ci": {
-    "source_commit": "0f6f393468d195c097705871d4d8f4a07626abb1",
-    "url": "https://github.com/purpoint/vector-forge/actions/runs/49146966550",
+    "source_commit": "0ba771301333073e96057296c54b6f64895611cd",
+    "url": "https://github.com/purpoint/vector-forge/actions/runs/49147442289",
     "conclusion": "success",
     "python_versions": [
       "3.10",
@@ -120,10 +120,10 @@
       "no_uncaught_browser_errors": true
     }
   },
-  "live_checks_scope": "All 26 live API checks passed after deployment. Synthetic test collections were cleaned up. Dashboard workflows were last verified on 1347550.",
+  "live_checks_scope": "All 26 API checks and 10 dashboard checks passed on 0ba7713 after deployment. Synthetic test documents and collections were cleaned up. No browser errors were observed.",
   "render_trigger": "Auto-Deploy",
   "render_status": "Live",
-  "render_duration_seconds": 102,
+  "render_duration_seconds": 93,
   "earlier_live_dashboard_verification_1347550": {
     "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
     "verified_date": "2026-12-13",
@@ -145,5 +145,21 @@
       "failures": 20
     }
   },
-  "render_deployment_started_at": "2026-12-13T23:58:01+05:30"
+  "live_dashboard_checks": {
+    "offline_provider": true,
+    "dashboard_load": true,
+    "collection_creation": true,
+    "document_ingestion": true,
+    "default_all_method_comparison": true,
+    "recorded_benchmark_tables": true,
+    "failure_inspection": true,
+    "document_deletion": true,
+    "collection_deletion": true,
+    "no_browser_errors": true
+  },
+  "dashboard_table_rows": {
+    "performance": 16,
+    "quality": 15,
+    "failures": 20
+  }
 }
