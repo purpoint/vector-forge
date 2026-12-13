@@ -4,7 +4,7 @@ A Python retrieval engine and benchmarking lab: inspect exact NumPy search, HNSW
 
 [Live demo](https://vector-forge-xvi8.onrender.com/) · [API reference](https://vector-forge-xvi8.onrender.com/docs) · [Health](https://vector-forge-xvi8.onrender.com/health) · [Readiness](https://vector-forge-xvi8.onrender.com/ready)
 
-Verified on **13 December 2026**: main `afd8288` is live on Render, managed by the synced [VectorForge Demo Blueprint](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/resources), with private session collections, all four retrieval methods, and Secure cookies. Paid API providers are disabled: the demo uses offline hash embeddings and no reranking. The free instance can take 50 seconds or more to wake; its storage is ephemeral, so use disposable sample documents. See [deployment and verification](#render-demo-and-verification) below.
+The [VectorForge Demo Blueprint](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/resources) manages the free Render service. On **13 December 2026**, we verified private collections, all four retrieval methods and secure cookies on `1347550`. Paid API providers are disabled. The demo uses offline hash embeddings with reranking off. The free instance can take 50 seconds or more to wake and uses temporary storage. Use disposable sample documents. See [deployment and verification](#render-demo-and-verification).
 
 ![Retrieval dashboard](docs/dashboard.jpg)
 
@@ -147,21 +147,23 @@ At 1K and 10K vectors, exact search is faster than HNSW at ef=200. At 100K, HNSW
 
 The build sets `HNSWLIB_NO_NATIVE=1` and force-reinstalls hnswlib 0.8.0 from source with both the pip cache and binary wheels disabled. This avoids reusing a wheel compiled for a different build host's CPU. HNSW comparisons previously returned 502; search, rebuild and replacement now pass after this portable rebuild. The original crash's precise native failure was not established from the available logs.
 
-The existing service (`srv-d918fejeo5us73cjsh00`) is now associated with the [VectorForge Demo Blueprint](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/resources) (`exs-dcfcm6g473hc73a7pnpg`). Render reports **Synced** at `afd8288`. Automatic sync is enabled for root `render.yaml` on `main`, so deployment settings are managed from the repository. The association reused the existing service; no duplicate service was created. The $0 Free plan and one instance were confirmed after sync. The auto-deploy setting deploys commits pushed to `main`; future Blueprint edits can change service settings and costs, so review them before pushing. No paid plan, persistent disk or hosted inference provider is configured.
+Render automatically deploys pushes to `main` and syncs changes to the root `render.yaml`. The [last Blueprint sync](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/sync/exe-dcfcm6o473hc73a7po50) associated the existing service with `afd8288`. Commit `1347550` changed only documentation, so the Blueprint remained **Synced** with no new sync entry.
 
-The [verified deployment](https://dashboard.render.com/web/srv-d918fejeo5us73cjsh00/deploys/dep-dcfc8s942hec73867uig) serves main commit [`afd8288412436b5a3cf1203697253c1faed7bbec`](https://github.com/purpoint/vector-forge/commit/afd8288412436b5a3cf1203697253c1faed7bbec). The [Blueprint association sync](https://dashboard.render.com/blueprint/exs-dcfcm6g473hc73a7pnpg/sync/exe-dcfcm6o473hc73a7po50) and subsequent live checks passed on 13 December 2026. Results are recorded in [deployment-verification.json](docs/deployment-verification.json):
+On 13 December 2026, the [Render auto-deploy](https://dashboard.render.com/web/srv-d918fejeo5us73cjsh00/deploys/dep-dcfd0frbc2fs73d1qkv0) for [`1347550`](https://github.com/purpoint/vector-forge/commit/13475501b43354f49fedc16c5538189f80cc8fb7) went live in 1 minute 44 seconds. The [verification record](docs/deployment-verification.json) lists the individual checks.
 
 | Verification | Result |
 |---|---|
-| Local regression suites | 100 Python tests and 5 Node dashboard tests passed |
-| Lint and benchmark artifact consistency | Passed; 3,600 hash and 4,500 semantic per-query metric records checked |
-| CI for `afd8288` | [Passed on Python 3.10 and 3.12](https://github.com/purpoint/vector-forge/actions/runs/49132774336), including regression suites, artifact checks and dependency audits |
-| Blueprint management | Synced; automatic sync from `main` / `render.yaml`; existing service and $0 Free plan retained |
+| Earlier local regression suites | 100 Python tests and 5 Node dashboard tests passed |
+| Earlier lint and benchmark artifact consistency | Passed; 3,600 hash and 4,500 semantic per-query metric records checked |
+| CI for `1347550` | [Passed on Python 3.10 and 3.12](https://github.com/purpoint/vector-forge/actions/runs/49138141591), including regression suites, artifact checks and dependency audits |
+| Blueprint management | Synced with automatic updates enabled. One instance on the $0 Free plan. |
 | Live API | 26 checks passed: health/readiness, exact/HNSW/BM25/hybrid, HNSW rebuild, document replacement/deletion, empty indexes, session isolation including same-name collections, cross-origin rejection, and private cache headers |
 | Cookie and provider settings | Secure, HttpOnly, SameSite=Strict; hash embeddings active and reranking disabled |
-| Post-sync live dashboard | 10 checks passed: offline provider indicator, dashboard load, collection creation, ingestion, four-method comparison, benchmark tables, failure inspection, document/collection deletion and no browser errors |
+| Live dashboard | All 10 checks passed, including ingestion, four-method search, deletion and failure inspection. The dashboard displayed 16 performance rows, 15 quality rows and 20 failure rows without browser errors. |
 
-Live checks used synthetic documents and removed their own test collections. No paid inference calls were made. The latest API and dashboard checks ran after the Blueprint association. Earlier dashboard verification also covered replacement consistency, separate-browser isolation and a 390px mobile layout; those earlier results are retained separately in the JSON record. Local regression/lint results above predate the association; CI passed for `afd8288`. These are functional smoke checks, not Render load tests or new relevance/performance measurements. The benchmark tables above are recorded local experiments; the live demo uses hashing, not the optional MiniLM/reranker configuration. One upstream Starlette/AnyIO deprecation warning remains in the Python suite.
+The live checks used synthetic documents and cleaned up the test collections. No paid inference calls were made. The benchmark tables report earlier local experiments. The demo uses hashing, and the live checks measured functionality only.
+
+The local tests and lint checks predate the Blueprint association. One upstream Starlette/AnyIO deprecation warning remains. The JSON record separately preserves earlier browser checks for replacement consistency, session isolation and the 390px mobile layout.
 
 Known demo limitations: the free service sleeps when idle, has limited memory/CPU and no persistent disk. Its SQLite data can disappear on redeploy or instance replacement. Session cookies expire after seven days, and losing a cookie loses access to its collections; there is no account recovery. Hash embeddings do not provide semantic understanding. Index builds serialize API work. This is a bounded retrieval demo without production backups, encryption at rest or production-grade abuse controls; use non-sensitive, disposable data. General resource limits and recovery details follow below.
 

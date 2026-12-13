@@ -2,9 +2,9 @@
   "verified_date": "2026-12-13",
   "timezone": "Asia/Kolkata",
   "url": "https://vector-forge-xvi8.onrender.com/",
-  "source_commit": "afd8288412436b5a3cf1203697253c1faed7bbec",
-  "render_deployment": "dep-dcfc8s942hec73867uig",
-  "scope": "Functional verification after associating the existing service with its synced Blueprint; earlier local checks and dashboard coverage retained separately. No new benchmark or load test.",
+  "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
+  "render_deployment": "dep-dcfd0frbc2fs73d1qkv0",
+  "scope": "Functional checks of the automatic deployment of 1347550. The Blueprint remained synced to the unchanged render.yaml from afd8288.",
   "paid_inference_calls_made": false,
   "local_checks": {
     "python_tests_passed": 100,
@@ -76,7 +76,9 @@
     "service_id": "srv-d918fejeo5us73cjsh00",
     "existing_service_reused": true,
     "plan": "free",
-    "instances": 1
+    "instances": 1,
+    "last_sync_commit": "afd8288412436b5a3cf1203697253c1faed7bbec",
+    "configuration_changed": false
   },
   "provider_configuration": {
     "VECTORFORGE_EMBEDDER": "hash",
@@ -84,8 +86,8 @@
     "paid_api_providers_enabled": false
   },
   "ci": {
-    "source_commit": "afd8288412436b5a3cf1203697253c1faed7bbec",
-    "url": "https://github.com/purpoint/vector-forge/actions/runs/49132774336",
+    "source_commit": "13475501b43354f49fedc16c5538189f80cc8fb7",
+    "url": "https://github.com/purpoint/vector-forge/actions/runs/49138141591",
     "conclusion": "success",
     "python_versions": [
       "3.10",
@@ -120,5 +122,13 @@
       "no_uncaught_browser_errors": true
     }
   },
-  "live_checks_scope": "API and dashboard checks ran after the Blueprint association; own synthetic fixtures were cleaned up."
+  "live_checks_scope": "The live API and dashboard checks used synthetic documents after deployment. Test collections were cleaned up.",
+  "render_trigger": "Auto-Deploy",
+  "render_status": "Live",
+  "render_duration_seconds": 104,
+  "dashboard_table_rows": {
+    "performance": 16,
+    "quality": 15,
+    "failures": 20
+  }
 }
